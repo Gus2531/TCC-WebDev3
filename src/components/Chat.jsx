@@ -1,14 +1,38 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supaBaseClient";
+import "./Chat.css";
 
 function Chat({ nomeChat, descricao }) {
   const [text, setText] = useState("");
   const [message, setMessage] = useState([]);
   const [arquivos, setArquivos] = useState([]);
+  const [editandoId, setEditandoId] = useState(null);
+  const [textoEdicao, setTextoEdicao] = useState("");
+  const [currentUserId, setCurrentUserId] = useState(null);
+  const [menuMensagem, setMenuMensagem] = useState(null);
+  const [respondendoMensagem, setRespondendoMensagem] = useState(null);
 
+  function abrirMenu(e, mensagem) {
+  e.preventDefault();
+
+  setMenuMensagem({
+    id: mensagem.id,
+    x: e.clientX,
+    y: e.clientY,
+  });
+}
 
 useEffect(() => {
   async function carregarMensagens() {
+    const { data: { user }, error: userError } =
+    await supabase.auth.getUser();
+
+    if (userError || !user) {
+      console.error("Usuário não autenticado.");
+      return;
+    }
+
+  setCurrentUserId(user.id);
     // 1. Buscar mensagens do canal
     const { data, error } = await supabase
       .from("messages")
@@ -20,6 +44,27 @@ useEffect(() => {
       console.error("Erro ao carregar mensagens:", error.message);
       return;
     }
+
+    // Buscar os nomes dos autores das mensagens
+    const userIds = [
+      ...new Set(data.map((mensagem) => mensagem.user_id))
+    ];
+
+    const { data: perfis, error: perfilError } = await supabase
+      .from("profiles")
+      .select("id, username")
+      .in("id", userIds);
+
+    if (perfilError) {
+      console.error("Erro ao carregar perfis:", perfilError.message);
+    }
+
+    const nomesPorId = Object.fromEntries(
+      (perfis || []).map((perfil) => [
+        perfil.id,
+        perfil.username
+      ])
+    );
 
     // 2. Buscar os anexos de cada mensagem
     const mensagensComAnexos = await Promise.all(
@@ -61,10 +106,15 @@ useEffect(() => {
 
         // 4. Retornar a mensagem com seus arquivos
         return {
+          id: mensagem.id,
           texto: mensagem.content,
           arquivos: arquivos.filter(Boolean),
           user_id: mensagem.user_id,
           created_at: mensagem.created_at,
+          reply_to: mensagem.reply_to,
+          is_pinned: mensagem.is_pinned,
+          edited_at: mensagem.edited_at,
+          username: nomesPorId[mensagem.user_id] || "Usuário",
         };
       })
     );
@@ -128,6 +178,7 @@ async function enviarMensagem() {
         user_id: user.id,
         channel_name: nomeChat,
         content: text.trim(),
+        reply_to: respondendoMensagem?.id || null,
       })
       .select()
       .single();
@@ -198,23 +249,168 @@ async function enviarMensagem() {
   setMessage((mensagens) => [
     ...mensagens,
     {
+      id: mensagem.id,
       texto: mensagem.content,
       arquivos: anexosSalvos,
       user_id: mensagem.user_id,
       created_at: mensagem.created_at,
-    },
+      reply_to: mensagem.reply_to,
+      is_pinned: mensagem.is_pinned,
+      edited_at: mensagem.edited_at,
+    }
   ]);
 
   setText("");
+  setRespondendoMensagem(null);
 
   arquivos.forEach((item) => URL.revokeObjectURL(item.url));
   setArquivos([]);
+}
+
+function iniciarEdicao(mensagem) {
+  setEditandoId(mensagem.id);
+  setTextoEdicao(mensagem.texto);
+}
+
+function iniciarResposta(mensagem) {
+  setRespondendoMensagem(mensagem);
+  setMenuMensagem(null);
+}
+
+async function salvarEdicao(id) {
+  if (!textoEdicao.trim()) return;
+
+  const { data, error } = await supabase
+    .from("messages")
+    .update({
+      content: textoEdicao.trim(),
+      edited_at: new Date().toISOString(),
+    })
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Erro ao editar mensagem:", error.message);
+    return;
+  }
+
+  setMessage((mensagens) =>
+    mensagens.map((mensagem) =>
+      mensagem.id === id
+        ? {
+            ...mensagem,
+            texto: data.content,
+            edited_at: data.edited_at,
+          }
+        : mensagem
+    )
+  );
+
+  setEditandoId(null);
+  setTextoEdicao("");
+}
+
+async function excluirMensagem(id) {
+  const confirmar = window.confirm(
+    "Tem certeza que deseja apagar esta mensagem?"
+  );
+
+  if (!confirmar) return;
+
+  // 1. Buscar os anexos da mensagem
+  const { data: anexos, error: anexosError } = await supabase
+    .from("attachments")
+    .select("file_path")
+    .eq("message_id", id);
+
+  if (anexosError) {
+    console.error("Erro ao buscar anexos:", anexosError.message);
+    return;
+  }
+
+  // 2. Excluir os arquivos do Storage
+  if (anexos && anexos.length > 0) {
+    const caminhos = anexos.map((anexo) => anexo.file_path);
+
+    const { error: storageError } = await supabase.storage
+      .from("chat-files")
+      .remove(caminhos);
+
+    if (storageError) {
+      console.error("Erro ao excluir arquivos:", storageError.message);
+      return;
+    }
+  }
+
+  // 3. Excluir a mensagem do banco
+  const { error } = await supabase
+    .from("messages")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    console.error("Erro ao excluir mensagem:", error.message);
+    return;
+  }
+
+  // 4. Atualizar a interface
+  setMessage((mensagens) =>
+    mensagens.filter((mensagem) => mensagem.id !== id)
+  );
+
+  setMenuMensagem(null);
 }
 
 
 
   return (
     <main className="chat">
+      {menuMensagem && (
+      <div
+        className="context-overlay"
+        onClick={() => setMenuMensagem(null)}
+      >
+        <div
+          className="context-menu"
+          style={{
+            left: menuMensagem.x,
+            top: menuMensagem.y,
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            onClick={() => {
+              const mensagem = message.find(
+                (m) => m.id === menuMensagem.id
+              );
+
+              iniciarEdicao(mensagem);
+              setMenuMensagem(null);
+            }}
+          >
+            <span>✏️</span> Editar mensagem
+          </button>
+          <button
+            className="delete-option"
+            onClick={() => excluirMensagem(menuMensagem.id)}
+          >
+            <span>🗑️</span> Apagar mensagem
+          </button>
+          <button
+            onClick={() => {
+              const mensagem = message.find(
+                (m) => m.id === menuMensagem.id
+              );
+
+              iniciarResposta(mensagem);
+            }}
+          >
+            <span>↩️</span> Responder mensagem
+          </button>
+        </div>
+      </div>
+    )}
 
       <header className="chat-header">
         <h2>#{nomeChat}</h2>
@@ -229,13 +425,79 @@ async function enviarMensagem() {
           </div>
         ) : (
           message.map((mensagem, index) => (
-            <div className="message" key={index}>
-              <strong>Usuário</strong>
+            <div
+            className="message"
+            key={mensagem.id}
+            onContextMenu={(e) => abrirMenu(e, mensagem)}
+            >
+              {mensagem.user_id === currentUserId && (
+              <div className="message-actions">
+                
 
-              {mensagem.texto && (
-                <p>{mensagem.texto}</p>
+                <button
+                  title="Mais opções"
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+
+                    setMenuMensagem({
+                      id: mensagem.id,
+                      x: rect.right,
+                      y: rect.bottom + 5,
+                    });
+                  }}
+                >
+                  ⋯
+                </button>
+              </div>
+              )}
+              
+              <strong>{mensagem.username || "Usuário"}</strong>
+
+              {mensagem.reply_to && (
+              <div className="reply-reference">
+                <span>↩ Respondendo a:</span>
+
+                <p>
+                  {message.find(
+                    (m) => m.id === mensagem.reply_to
+                  )?.texto || "Mensagem original"}
+                </p>
+              </div>
+            )}
+
+              {editandoId === mensagem.id ? (
+                <div className="message-edit">
+                  <input
+                    type="text"
+                    value={textoEdicao}
+                    onChange={(e) => setTextoEdicao(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") salvarEdicao(mensagem.id);
+                      if (e.key === "Escape") setEditandoId(null);
+                    }}
+                    autoFocus
+                  />
+
+                  <button onClick={() => salvarEdicao(mensagem.id)}>
+                    Salvar
+                  </button>
+
+                  <button onClick={() => setEditandoId(null)}>
+                    Cancelar
+                  </button>
+                </div>
+              ) : (
+                mensagem.texto && (
+                  <p>
+                    {mensagem.texto}
+                    {mensagem.edited_at && (
+                      <small className="edited-label"> (editada)</small>
+                    )}
+                  </p>
+                )
               )}
 
+              
               <div className="message-files">
                 {mensagem.arquivos.map((item, i) => (
                   <div key={i}>
@@ -269,6 +531,21 @@ async function enviarMensagem() {
       </div>
 
       <div className="message-input">
+        {respondendoMensagem && (
+        <div className="reply-preview">
+          <span>
+            Respondendo a: <strong>Usuário</strong>
+          </span>
+
+          <p>
+            {respondendoMensagem.texto || "Anexo"}
+          </p>
+
+          <button onClick={() => setRespondendoMensagem(null)}>
+            ×
+          </button>
+        </div>
+      )}
 
         {arquivos.length > 0 && (
           <div className="file-preview">
