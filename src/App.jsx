@@ -1,18 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import Usuario from './components/Usuario';
+import Membros from './components/Membros';
 import Home from './pages/Home';
 import Geral from './pages/geral';
 import Login from './components/Login';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './App.css';
 import { supabase } from "./lib/supaBaseClient";
+import Canal from './pages/Canal';
 
 function App() {
   const [user, setUser] = useState(null);
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
+    if (!supabase) return;
+
     async function verificarUsuario() {
       const { data, error } = await supabase.auth.getSession();
 
@@ -35,6 +39,23 @@ function App() {
     return () => listener.subscription.unsubscribe();
   }, []);
 
+  if (!supabase) {
+    return (
+      <main className="configuration-error">
+        <section>
+          <h1>Supabase não configurado ou desligado</h1>
+          <p>Crie um arquivo <code>.env</code> na pasta do projeto com:</p>
+          <pre>{`VITE_SUPABASE_URL=https://seu-projeto.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sua-chave-publicavel`}</pre>
+          <p>
+            Use os dados do seu Supabase e reinicie o servidor
+            com <code>npm run dev</code>.
+          </p>
+        </section>
+      </main>
+    );
+  }
+
   if (carregando) {
     return <p>Carregando...</p>;
   }
@@ -43,40 +64,22 @@ function App() {
     return <Login onLogin={setUser} />;
   }
 
-  async function testarBanco() {
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    console.error("Nenhum usuário autenticado.");
-    return;
-  }
-
-  const { data, error } = await supabase
-    .from("messages")
-    .insert({
-      user_id: user.id,
-      channel_name: "geral",
-      content: "Minha primeira mensagem!",
-    })
-    .select();
-
-  if (error) {
-    console.error("Erro ao salvar:", error.message);
-  } else {
-    console.log("Mensagem salva!", data);
-  }
-}
-
   return (
     <BrowserRouter>
       <div className="discord">
         <Sidebar />
+
         <Usuario />
 
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/geral" element={<Geral />} />
-        </Routes>
+        <main className="main-content">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/geral" element={<Geral />} />
+            <Route path="/canal/:channelId" element={<Canal />} />
+          </Routes>
+        </main>
+
+        <Membros user={user} />
       </div>
     </BrowserRouter>
   );

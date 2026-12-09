@@ -52,19 +52,26 @@ useEffect(() => {
 
     const { data: perfis, error: perfilError } = await supabase
       .from("profiles")
-      .select("id, username")
+      .select("id, username, avatar_path")
       .in("id", userIds);
 
     if (perfilError) {
       console.error("Erro ao carregar perfis:", perfilError.message);
     }
 
-    const nomesPorId = Object.fromEntries(
-      (perfis || []).map((perfil) => [
-        perfil.id,
-        perfil.username
-      ])
-    );
+   const perfisPorId = Object.fromEntries(
+  (perfis || []).map((perfil) => [
+    perfil.id,
+    {
+      username: perfil.username,
+      avatarUrl: perfil.avatar_path
+        ? supabase.storage
+            .from("avatars")
+            .getPublicUrl(perfil.avatar_path).data.publicUrl
+        : null,
+    }
+  ])
+);
 
     // 2. Buscar os anexos de cada mensagem
     const mensagensComAnexos = await Promise.all(
@@ -114,7 +121,8 @@ useEffect(() => {
           reply_to: mensagem.reply_to,
           is_pinned: mensagem.is_pinned,
           edited_at: mensagem.edited_at,
-          username: nomesPorId[mensagem.user_id] || "Usuário",
+          username: perfisPorId[mensagem.user_id]?.username || "Usuário",
+          avatarUrl: perfisPorId[mensagem.user_id]?.avatarUrl || null,
         };
       })
     );
@@ -169,6 +177,23 @@ async function enviarMensagem() {
     console.error("Usuário não autenticado.");
     return;
   }
+  
+  const { data: perfil, error: perfilError } = await supabase
+  .from("profiles")
+  .select("username, avatar_path")
+  .eq("id", user.id)
+  .single();
+
+  if (perfilError) {
+    console.error("Erro ao buscar perfil:", perfilError.message);
+    return;
+  }
+
+  const avatarUrl = perfil.avatar_path
+    ? supabase.storage
+        .from("avatars")
+        .getPublicUrl(perfil.avatar_path).data.publicUrl
+    : null;
 
   // 1. Salvar a mensagem
   const { data: mensagem, error: mensagemError } =
@@ -225,6 +250,22 @@ async function enviarMensagem() {
       console.error("Erro ao registrar anexo:", anexoError.message);
       continue;
     }
+    const { data: perfil, error: perfilError } = await supabase
+      .from("profiles")
+      .select("username, avatar_path")
+      .eq("id", user.id)
+      .single();
+
+    if (perfilError) {
+      console.error("Erro ao buscar perfil:", perfilError.message);
+      return;
+    }
+
+    const avatarUrl = perfil.avatar_path
+      ? supabase.storage
+          .from("avatars")
+          .getPublicUrl(perfil.avatar_path).data.publicUrl
+      : null;
 
     // 4. Criar URL temporária para visualizar
     const { data: urlData, error: urlError } =
@@ -257,6 +298,8 @@ async function enviarMensagem() {
       reply_to: mensagem.reply_to,
       is_pinned: mensagem.is_pinned,
       edited_at: mensagem.edited_at,
+      username: perfil.username,
+      avatarUrl: avatarUrl,
     }
   ]);
 
@@ -451,7 +494,20 @@ async function excluirMensagem(id) {
               </div>
               )}
               
-              <strong>{mensagem.username || "Usuário"}</strong>
+              <div className="message-author">
+                <div className="message-avatar">
+                  {mensagem.avatarUrl ? (
+                    <img
+                      src={mensagem.avatarUrl}
+                      alt="Foto de perfil"
+                    />
+                  ) : (
+                    (mensagem.username || "U").charAt(0).toUpperCase()
+                  )}
+                </div>
+
+                <strong>{mensagem.username || "Usuário"}</strong>
+              </div>
 
               {mensagem.reply_to && (
               <div className="reply-reference">
@@ -573,25 +629,27 @@ async function excluirMensagem(id) {
           </div>
         )}
 
-        <label className="file-button" title="Anexar arquivo">
-          +
-          <input
-            type="file"
-            accept="image/*,video/*,.pdf,.txt,.doc,.docx"
-            multiple
-            onChange={selecionarArquivos}
-          />
-        </label>
+        <div className="message-composer">
+          <label className="file-button" title="Anexar arquivo">
+            +
+            <input
+              type="file"
+              accept="image/*,video/*,.pdf,.txt,.doc,.docx"
+              multiple
+              onChange={selecionarArquivos}
+            />
+          </label>
 
-        <input
-          type="text"
-          placeholder={`Enviar mensagem em #${nomeChat}`}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") enviarMensagem();
-          }}
-        />
+          <input
+            type="text"
+            placeholder={`Enviar mensagem em #${nomeChat}`}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") enviarMensagem();
+            }}
+          />
+        </div>
 
       </div>
     </main>

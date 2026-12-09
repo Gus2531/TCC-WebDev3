@@ -1,10 +1,67 @@
 
-/* Mensagem */
+/* ==============================
+   ESTRUTURA DO CHAT
+============================== */
+
+.chat {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #313338;
+}
+
+/* Cabeçalho */
+
+.chat-header {
+  height: 60px;
+  flex-shrink: 0;
+  border-bottom: 1px solid #232428;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 20px;
+  position: relative;
+}
+
+.chat-header h2 {
+  font-size: 18px;
+}
+
+.chat-header p {
+  color: #949ba4;
+  font-size: 12px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* ==============================
+   LISTA DE MENSAGENS
+============================== */
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  gap: 10px;
+}
 
 .message {
   position: relative;
+  width: fit-content;
+  max-width: 70%;
   padding: 12px;
-  border-radius: 6px;
+  background-color: #383a40;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
   transition: background-color 0.15s;
 }
 
@@ -12,7 +69,57 @@
   background-color: #2e3035;
 }
 
-/* Barra de ações */
+.message:first-child {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.message strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #ffffff;
+}
+
+.message p {
+  color: #dbdee1;
+}
+
+/* ==============================
+   AUTOR E FOTO DE PERFIL
+============================== */
+
+.message-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.message-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #5865f2;
+  color: white;
+  font-weight: bold;
+}
+
+.message-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==============================
+   AÇÕES DA MENSAGEM
+============================== */
 
 .message-actions {
   position: absolute;
@@ -56,7 +163,9 @@
   color: white;
 }
 
-/* Menu de contexto */
+/* ==============================
+   MENU DE CONTEXTO
+============================== */
 
 .context-overlay {
   position: fixed;
@@ -99,26 +208,19 @@
   color: white;
 }
 
-/* Edição */
-
-.message-edit {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
+.context-menu .delete-option {
+  color: #f23f43;
 }
 
-.message-edit input {
-  flex: 1;
-  min-width: 0;
-  background-color: #1e1f22;
+.context-menu .delete-option:hover {
+  background-color: #da373c;
   color: white;
-  border: 1px solid #5865f2;
-  border-radius: 5px;
-  padding: 9px;
 }
 
+/* ==============================
+   EDIÇÃO DE MENSAGEM
+============================== */
 
-/* Área de edição da mensagem */
 .message-edit {
   display: flex;
   align-items: center;
@@ -139,7 +241,6 @@
   font-size: 14px;
 }
 
-/* Botões de edição */
 .message-edit button {
   border: none;
   border-radius: 4px;
@@ -151,6 +252,7 @@
 }
 
 /* Salvar */
+
 .message-edit button:first-of-type {
   background-color: #5865f2;
   color: white;
@@ -161,6 +263,7 @@
 }
 
 /* Cancelar */
+
 .message-edit button:last-of-type {
   background-color: #4e5058;
   color: white;
@@ -170,14 +273,10 @@
   background-color: #6d6f78;
 }
 
-.context-menu .delete-option {
-  color: #f23f43;
-}
+/* ==============================
+   RESPOSTAS
+============================== */
 
-.context-menu .delete-option:hover {
-  background-color: #da373c;
-  color: white;
-}
 .reply-preview {
   display: flex;
   align-items: center;
@@ -189,6 +288,8 @@
   border-radius: 5px;
   color: #b5bac1;
   margin-bottom: 8px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .reply-preview p {
@@ -232,4 +333,176 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* ==============================
+   ARQUIVOS DAS MENSAGENS
+============================== */
+
+.message-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chat-image {
+  max-width: 300px;
+  max-height: 250px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+}
+
+.chat-video {
+  max-width: 300px;
+  max-height: 250px;
+  border-radius: 8px;
+  display: block;
+}
+
+/* ==============================
+   ÁREA DE DIGITAÇÃO
+============================== */
+
+.message-input {
+  position: relative;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Linha do botão + e campo de texto */
+
+.message-composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+/* Campo de texto */
+
+.message-composer input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: none;
+  border-radius: 7px;
+  background-color: #383a40;
+  color: white;
+  outline: none;
+  font-size: 14px;
+}
+
+.message-composer input::placeholder {
+  color: #949ba4;
+}
+
+/* Botão de anexar */
+
+.file-button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background-color: #383a40;
+  color: #dbdee1;
+
+  font-size: 28px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.file-button:hover {
+  background-color: #4752c4;
+  color: white;
+}
+
+.file-button input {
+  display: none;
+}
+
+/* ==============================
+   PREVIEW DOS ARQUIVOS
+============================== */
+
+.file-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  width: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+
+  background-color: #2b2d31;
+  border-radius: 8px;
+}
+
+/* Cada arquivo */
+
+.preview-item {
+  position: relative;
+  width: 100px;
+  min-height: 80px;
+
+  padding: 5px;
+  box-sizing: border-box;
+
+  background-color: #383a40;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.preview-item img,
+.preview-item video {
+  display: block;
+  width: 100%;
+  height: 85px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.preview-item span {
+  display: block;
+  color: white;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  padding: 5px 2px;
+}
+
+/* Remover arquivo */
+
+.preview-item button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+
+  width: 22px;
+  height: 22px;
+  padding: 0;
+
+  border: none;
+  border-radius: 50%;
+
+  background-color: #1e1f22;
+  color: white;
+
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.preview-item button:hover {
+  background-color: #da373c;
 }
