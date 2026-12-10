@@ -3,19 +3,27 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "../lib/supaBaseClient";
 import Chat from "../components/Chat";
+import VoiceChannel from "../components/VoiceChannel";
 
 function Canal() {
   const { channelId } = useParams();
+
   const [canal, setCanal] = useState(null);
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
+    let ativo = true;
+
     async function carregarCanal() {
+      setCarregando(true);
+
       const { data, error } = await supabase
         .from("channels")
         .select("*")
         .eq("id", channelId)
         .single();
+
+      if (!ativo) return;
 
       if (error) {
         console.error("Erro ao carregar canal:", error.message);
@@ -28,14 +36,27 @@ function Canal() {
     }
 
     carregarCanal();
+
+    return () => {
+      ativo = false;
+    };
   }, [channelId]);
 
-  if (carregando) return <p>Carregando canal...</p>;
+  if (carregando) {
+    return <p>Carregando canal...</p>;
+  }
 
-  if (!canal) return <p>Canal não encontrado.</p>;
+  if (!canal) {
+    return <p>Canal não encontrado.</p>;
+  }
 
-  if (canal.type !== "text") {
-    return <p>Este é um canal de voz. A funcionalidade de voz será implementada separadamente.</p>;
+  if (canal.type === "voice") {
+    return (
+      <VoiceChannel
+        channelId={canal.id}
+        nomeCanal={canal.name}
+      />
+    );
   }
 
   return (

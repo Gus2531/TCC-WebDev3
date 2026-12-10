@@ -9,7 +9,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background-color: #313338;
+  background-color: var(--theme-bg, #313338);
+  color: var(--theme-text, white);
 }
 
 /* Cabeçalho */
@@ -17,20 +18,22 @@
 .chat-header {
   height: 60px;
   flex-shrink: 0;
-  border-bottom: 1px solid #232428;
+  border-bottom: 1px solid var(--theme-border, #232428);
   display: flex;
   align-items: center;
   justify-content: flex-start;
   padding: 0 20px;
   position: relative;
+  background-color: var(--theme-bg, #313338);
 }
 
 .chat-header h2 {
   font-size: 18px;
+  color: var(--theme-text, white);
 }
 
 .chat-header p {
-  color: #949ba4;
+  color: var(--theme-muted, #949ba4);
   font-size: 12px;
   position: absolute;
   left: 50%;
@@ -52,6 +55,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   gap: 10px;
+  background-color: var(--theme-bg, #313338);
 }
 
 .message {
@@ -59,14 +63,15 @@
   width: fit-content;
   max-width: 70%;
   padding: 12px;
-  background-color: #383a40;
+  background-color: var(--theme-message, #383a40);
   border-radius: 10px;
   overflow-wrap: anywhere;
   transition: background-color 0.15s;
+  color: var(--theme-text, white);
 }
 
 .message:hover {
-  background-color: #2e3035;
+  background-color: var(--theme-hover, #2e3035);
 }
 
 .message:first-child {
@@ -77,11 +82,11 @@
 .message strong {
   display: block;
   margin-bottom: 5px;
-  color: #ffffff;
+  color: var(--theme-text, #ffffff);
 }
 
 .message p {
-  color: #dbdee1;
+  color: var(--theme-text, #dbdee1);
 }
 
 /* ==============================
@@ -106,7 +111,7 @@
   align-items: center;
   justify-content: center;
 
-  background-color: #5865f2;
+  background-color: var(--theme-accent, #5865f2);
   color: white;
   font-weight: bold;
 }
@@ -129,8 +134,8 @@
   display: flex;
   gap: 4px;
 
-  background-color: #1e1f22;
-  border: 1px solid #232428;
+  background-color: var(--theme-panel, #1e1f22);
+  border: 1px solid var(--theme-border, #232428);
   border-radius: 7px;
   padding: 4px;
 
@@ -153,14 +158,14 @@
   border-radius: 5px;
   background: transparent;
 
-  color: #b5bac1;
+  color: var(--theme-muted, #b5bac1);
   font-size: 16px;
   cursor: pointer;
 }
 
 .message-actions button:hover {
-  background-color: #35373c;
-  color: white;
+  background-color: var(--theme-hover, #35373c);
+  color: var(--theme-text, white);
 }
 
 /* ==============================
@@ -177,8 +182,8 @@
   position: fixed;
   min-width: 190px;
 
-  background-color: #111214;
-  border: 1px solid #232428;
+  background-color: var(--theme-sidebar, #111214);
+  border: 1px solid var(--theme-border, #232428);
   border-radius: 6px;
 
   padding: 6px;
@@ -197,14 +202,14 @@
   border-radius: 4px;
   background: transparent;
 
-  color: #dbdee1;
+  color: var(--theme-text, #dbdee1);
   font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 
 .context-menu button:hover {
-  background-color: #4752c4;
+  background-color: var(--theme-accent, #4752c4);
   color: white;
 }
 
@@ -232,9 +237,9 @@
 .message-edit input {
   flex: 1;
   min-width: 0;
-  background-color: #1e1f22;
-  color: #dbdee1;
-  border: 1px solid #5865f2;
+  background-color: var(--theme-input, #1e1f22);
+  color: var(--theme-text, #dbdee1);
+  border: 1px solid var(--theme-accent, #5865f2);
   border-radius: 5px;
   padding: 10px;
   outline: none;
@@ -254,23 +259,23 @@
 /* Salvar */
 
 .message-edit button:first-of-type {
-  background-color: #5865f2;
+  background-color: var(--theme-accent, #5865f2);
   color: white;
 }
 
 .message-edit button:first-of-type:hover {
-  background-color: #4752c4;
+  background-color: var(--theme-accent-hover, #4752c4);
 }
 
 /* Cancelar */
 
 .message-edit button:last-of-type {
-  background-color: #4e5058;
+  background-color: var(--theme-muted, #4e5058);
   color: white;
 }
 
 .message-edit button:last-of-type:hover {
-  background-color: #6d6f78;
+  opacity: 0.85;
 }
 
 /* ==============================
@@ -283,10 +288,10 @@
   justify-content: space-between;
   gap: 10px;
   padding: 10px 14px;
-  background-color: #2b2d31;
-  border-left: 3px solid #5865f2;
+  background-color: var(--theme-surface, #2b2d31);
+  border-left: 3px solid var(--theme-accent, #5865f2);
   border-radius: 5px;
-  color: #b5bac1;
+  color: var(--theme-muted, #b5bac1);
   margin-bottom: 8px;
   width: 100%;
   box-sizing: border-box;
@@ -298,36 +303,37 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  color: var(--theme-muted, #b5bac1);
 }
 
 .reply-preview button {
   border: none;
   background: transparent;
-  color: #b5bac1;
+  color: var(--theme-muted, #b5bac1);
   font-size: 20px;
   cursor: pointer;
 }
 
 .reply-preview button:hover {
-  color: white;
+  color: var(--theme-text, white);
 }
 
 .reply-reference {
-  border-left: 3px solid #5865f2;
+  border-left: 3px solid var(--theme-accent, #5865f2);
   padding: 5px 10px;
   margin-bottom: 8px;
-  background-color: #2b2d31;
+  background-color: var(--theme-surface, #2b2d31);
   border-radius: 4px;
   max-width: 100%;
 }
 
 .reply-reference span {
-  color: #b5bac1;
+  color: var(--theme-muted, #b5bac1);
   font-size: 12px;
 }
 
 .reply-reference p {
-  color: #dbdee1;
+  color: var(--theme-text, #dbdee1);
   font-size: 13px;
   margin: 3px 0 0;
   overflow: hidden;
@@ -373,6 +379,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  background-color: var(--theme-bg, #313338);
 }
 
 /* Linha do botão + e campo de texto */
@@ -394,14 +401,14 @@
   padding: 0 14px;
   border: none;
   border-radius: 7px;
-  background-color: #383a40;
-  color: white;
+  background-color: var(--theme-surface, #383a40);
+  color: var(--theme-text, white);
   outline: none;
   font-size: 14px;
 }
 
 .message-composer input::placeholder {
-  color: #949ba4;
+  color: var(--theme-muted, #949ba4);
 }
 
 /* Botão de anexar */
@@ -416,8 +423,8 @@
   justify-content: center;
 
   border-radius: 50%;
-  background-color: #383a40;
-  color: #dbdee1;
+  background-color: var(--theme-surface, #383a40);
+  color: var(--theme-text, #dbdee1);
 
   font-size: 28px;
   cursor: pointer;
@@ -425,7 +432,7 @@
 }
 
 .file-button:hover {
-  background-color: #4752c4;
+  background-color: var(--theme-accent, #4752c4);
   color: white;
 }
 
@@ -446,7 +453,7 @@
   padding: 12px;
   box-sizing: border-box;
 
-  background-color: #2b2d31;
+  background-color: var(--theme-surface, #2b2d31);
   border-radius: 8px;
 }
 
@@ -460,7 +467,7 @@
   padding: 5px;
   box-sizing: border-box;
 
-  background-color: #383a40;
+  background-color: var(--theme-message, #383a40);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -476,7 +483,7 @@
 
 .preview-item span {
   display: block;
-  color: white;
+  color: var(--theme-text, white);
   font-size: 12px;
   overflow-wrap: anywhere;
   padding: 5px 2px;
@@ -496,8 +503,8 @@
   border: none;
   border-radius: 50%;
 
-  background-color: #1e1f22;
-  color: white;
+  background-color: var(--theme-panel, #1e1f22);
+  color: var(--theme-text, white);
 
   cursor: pointer;
   font-size: 16px;

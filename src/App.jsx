@@ -1,9 +1,9 @@
+
 import React, { useEffect, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import Usuario from './components/Usuario';
 import Membros from './components/Membros';
 import Home from './pages/Home';
-import Geral from './pages/geral';
 import Login from './components/Login';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './App.css';
@@ -13,6 +13,7 @@ import Canal from './pages/Canal';
 function App() {
   const [user, setUser] = useState(null);
   const [carregando, setCarregando] = useState(true);
+  const [tema, setTema] = useState("discord");
 
   useEffect(() => {
     if (!supabase) return;
@@ -38,6 +39,31 @@ function App() {
 
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    async function carregarTema() {
+      if (!user) {
+        setTema("discord");
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("theme")
+        .eq("id", user.id)
+        .single();
+
+      if (error) {
+        console.error("Erro ao carregar tema:", error.message);
+        setTema("discord");
+        return;
+      }
+
+      setTema(data?.theme || "discord");
+    }
+
+    carregarTema();
+  }, [user?.id]);
 
   if (!supabase) {
     return (
@@ -66,15 +92,14 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sua-chave-publicavel`}</pre>
 
   return (
     <BrowserRouter>
-      <div className="discord">
+      <div className="discord" data-theme={tema}>
         <Sidebar />
 
-        <Usuario />
+        <Usuario onTemaChange={setTema} />
 
         <main className="main-content">
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/geral" element={<Geral />} />
             <Route path="/canal/:channelId" element={<Canal />} />
           </Routes>
         </main>

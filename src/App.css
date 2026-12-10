@@ -689,3 +689,492 @@ a {
   color: #72767d;
   font-size: 12px;
 }
+
+/* Home */ 
+
+.home {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
+}
+
+.home h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.home p {
+  font-size: 16px;
+  color: var(--theme-muted);
+  max-width: 500px;
+  line-height: 1.5;
+}
+
+/* =================================
+   SISTEMA DE PALETAS DE CORES
+================================= */
+
+.discord {
+  --theme-bg: #313338;
+  --theme-sidebar: #2b2d31;
+  --theme-panel: #232428;
+  --theme-surface: #383a40;
+  --theme-hover: #404249;
+  --theme-text: #ffffff;
+  --theme-muted: #b5bac1;
+  --theme-accent: #5865f2;
+  --theme-accent-hover: #4752c4;
+  --theme-border: #41434a;
+  --theme-input: #1e1f22;
+  --theme-message: #383a40;
+}
+
+/* PADRÃO */
+
+.discord[data-theme="discord"] {
+  --theme-bg: #313338;
+  --theme-sidebar: #2b2d31;
+  --theme-panel: #232428;
+  --theme-surface: #383a40;
+  --theme-hover: #404249;
+  --theme-text: #ffffff;
+  --theme-muted: #b5bac1;
+  --theme-accent: #5865f2;
+  --theme-accent-hover: #4752c4;
+  --theme-border: #41434a;
+  --theme-input: #1e1f22;
+  --theme-message: #383a40;
+}
+
+/* OCEANO */
+
+.discord[data-theme="ocean"] {
+  --theme-bg: #202c3b;
+  --theme-sidebar: #192534;
+  --theme-panel: #15202d;
+  --theme-surface: #2c3d50;
+  --theme-hover: #354b61;
+  --theme-text: #f0f6fc;
+  --theme-muted: #a9bdce;
+  --theme-accent: #2694c7;
+  --theme-accent-hover: #1879a8;
+  --theme-border: #40566b;
+  --theme-input: #172331;
+  --theme-message: #2c3d50;
+}
+
+/* ROXO */
+
+.discord[data-theme="purple"] {
+  --theme-bg: #30243d;
+  --theme-sidebar: #261d32;
+  --theme-panel: #21182b;
+  --theme-surface: #40304f;
+  --theme-hover: #503b63;
+  --theme-text: #ffffff;
+  --theme-muted: #c0b1d0;
+  --theme-accent: #9564db;
+  --theme-accent-hover: #7c4fc0;
+  --theme-border: #59466b;
+  --theme-input: #21182b;
+  --theme-message: #40304f;
+}
+
+/* FLORESTA */
+
+.discord[data-theme="forest"] {
+  --theme-bg: #24372f;
+  --theme-sidebar: #1b2c25;
+  --theme-panel: #17251f;
+  --theme-surface: #30483b;
+  --theme-hover: #3b5949;
+  --theme-text: #f0fff6;
+  --theme-muted: #aec9b8;
+  --theme-accent: #299b70;
+  --theme-accent-hover: #207c59;
+  --theme-border: #456553;
+  --theme-input: #17251f;
+  --theme-message: #30483b;
+}
+
+/* VERMELHO */
+
+.discord[data-theme="red"] {
+  --theme-bg: #39272b;
+  --theme-sidebar: #2d2024;
+  --theme-panel: #251a1d;
+  --theme-surface: #4a3036;
+  --theme-hover: #5b3a42;
+  --theme-text: #fff5f5;
+  --theme-muted: #d1b4b8;
+  --theme-accent: #df555c;
+  --theme-accent-hover: #bd3e48;
+  --theme-border: #65434a;
+  --theme-input: #251a1d;
+  --theme-message: #4a3036;
+}
+
+/* CLARO */
+
+.discord[data-theme="light"] {
+  --theme-bg: #e5e7eb;
+  --theme-sidebar: #d1d5db;
+  --theme-panel: #c5cad2;
+  --theme-surface: #f3f4f6;
+  --theme-hover: #e0e3e8;
+  --theme-text: #20242b;
+  --theme-muted: #5d6672;
+  --theme-accent: #5865f2;
+  --theme-accent-hover: #4752c4;
+  --theme-border: #b7bec8;
+  --theme-input: #ffffff;
+  --theme-message: #f3f4f6;
+}
+
+/* APLICAÇÃO DAS VARIÁVEIS */
+
+.discord {
+  background-color: var(--theme-bg) !important;
+  color: var(--theme-text);
+}
+
+.discord .sidebar,
+.discord .member-list {
+  background-color: var(--theme-sidebar) !important;
+  color: var(--theme-text);
+}
+
+.discord .main-content,
+.discord .chat {
+  background-color: var(--theme-bg) !important;
+  color: var(--theme-text);
+}
+
+.discord .user-area {
+  background-color: var(--theme-panel) !important;
+  color: var(--theme-text);
+}
+
+.discord .user-area:hover,
+.discord .channel:hover,
+.discord .member:hover {
+  background-color: var(--theme-hover) !important;
+}
+
+.discord .chat-header {
+  background-color: var(--theme-bg) !important;
+  border-color: var(--theme-border) !important;
+}
+
+.discord .messages {
+  background-color: var(--theme-bg) !important;
+}
+
+.discord .message,
+.discord .preview-item {
+  background-color: var(--theme-message) !important;
+  color: var(--theme-text);
+}
+
+.discord .message strong,
+.discord .message p,
+.discord .welcome-message h1,
+.discord .member strong {
+  color: var(--theme-text);
+}
+
+.discord .message-input input {
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+
+.discord .message-input input::placeholder {
+  color: var(--theme-muted) !important;
+}
+
+.discord .message-input button,
+.discord .save-profile,
+.discord .change-photo {
+  background-color: var(--theme-accent) !important;
+  color: white !important;
+}
+
+.discord .message-input button:hover,
+.discord .save-profile:hover,
+.discord .change-photo:hover {
+  background-color: var(--theme-accent-hover) !important;
+}
+
+.discord .category-header,
+.discord .sidebar-section-title,
+.discord .member-list h3,
+.discord .member-group h4 {
+  color: var(--theme-muted) !important;
+}
+
+.discord .channel-name {
+  color: var(--theme-muted);
+}
+
+.discord .channel-name:hover {
+  color: var(--theme-text);
+}
+
+.discord .profile-popup {
+  background-color: var(--theme-sidebar) !important;
+  color: var(--theme-text) !important;
+}
+
+.discord .profile-input {
+  background-color: var(--theme-input) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+.discord .profile-label,
+.discord .profile-description {
+  color: var(--theme-muted);
+}
+
+.discord .profile-divider {
+  background-color: var(--theme-border);
+}
+
+.discord .appearance-button,
+.discord .theme-option {
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+
+.discord .appearance-button:hover,
+.discord .theme-option:hover {
+  background-color: var(--theme-hover);
+}
+
+.discord .theme-option.selected {
+  border-color: var(--theme-accent);
+}
+
+.discord .theme-check {
+  background-color: var(--theme-accent);
+}
+
+.discord .member-status {
+  border-color: var(--theme-sidebar);
+}
+
+/* Ajustes para o tema claro */
+
+.discord[data-theme="light"] .welcome-message h1,
+.discord[data-theme="light"] .home-title {
+  color: var(--theme-text);
+}
+
+.discord[data-theme="light"] .message strong {
+  color: var(--theme-text);
+}
+
+.discord[data-theme="light"] .logout-button {
+  color: white;
+}
+
+/* SIDEBAR ADAPTADA À PALETA DE CORES */
+
+.discord .sidebar {
+  background-color: var(--theme-sidebar);
+}
+
+.discord .server-header {
+  border-bottom-color: var(--theme-border);
+}
+
+.discord .channel {
+  background-color: var(--theme-sidebar);
+  color: var(--theme-text);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.discord .channel:hover {
+  background-color: var(--theme-hover);
+  color: var(--theme-text);
+}
+
+.discord .channel-name {
+  color: var(--theme-muted);
+}
+
+.discord .channel-name:hover {
+  color: var(--theme-text);
+}
+
+.discord .channel button {
+  background-color: transparent;
+  color: var(--theme-text);
+}
+
+.discord .category-header {
+  color: var(--theme-muted);
+}
+
+.discord .category-header:hover {
+  color: var(--theme-text);
+}
+
+.discord .sidebar-section-title button,
+.discord .category-header button,
+.discord .channel-actions button {
+  color: var(--theme-muted);
+}
+
+.discord .sidebar-section-title button:hover,
+.discord .category-header button:hover,
+.discord .channel-actions button:hover {
+  background-color: var(--theme-hover);
+  color: var(--theme-text);
+}
+
+/* =================================
+   SALA DE VOZ
+================================= */
+
+.voice-room {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
+}
+
+.voice-header {
+  min-height: 60px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.voice-header h2 {
+  font-size: 18px;
+}
+
+.voice-header p {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--theme-muted);
+}
+
+.voice-participants {
+  flex: 1;
+  min-height: 0;
+  padding: 25px;
+  display: flex;
+  align-content: flex-start;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 20px;
+  overflow-y: auto;
+}
+
+.voice-participant {
+  width: 150px;
+  min-height: 150px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 12px;
+  background-color: var(--theme-surface);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.voice-avatar {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--theme-accent);
+  color: white;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.voice-participant strong {
+  font-size: 13px;
+}
+
+.voice-participant span {
+  color: var(--theme-muted);
+  font-size: 11px;
+}
+
+.voice-empty {
+  width: 100%;
+  text-align: center;
+  color: var(--theme-muted);
+  margin-top: 30px;
+}
+
+.voice-controls {
+  min-height: 85px;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid var(--theme-border);
+}
+
+.voice-controls button,
+.voice-loading button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+  cursor: pointer;
+}
+
+.voice-controls button:hover,
+.voice-loading button:hover {
+  background-color: var(--theme-hover);
+}
+
+.voice-controls .voice-disabled {
+  background-color: var(--theme-hover);
+}
+
+.voice-controls .voice-leave {
+  background-color: #d83c42;
+  color: white;
+}
+
+.voice-controls .voice-leave:hover {
+  background-color: #b92d35;
+}
+
+.voice-loading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
+}

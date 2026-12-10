@@ -223,9 +223,7 @@ function Sidebar() {
         <span
           className="channel-name"
           onClick={() => {
-            if (canal.type === "text") {
-              navigate(`/canal/${canal.id}`);
-            }
+            navigate(`/canal/${canal.id}`);
           }}
         >
           {canal.type === "voice" ? "🔊" : "#"} {canal.name}
